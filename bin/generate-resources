@@ -185,6 +185,9 @@ function parse(string $apib): array
     $anchors = [];
 
     foreach (explode("\n", $apib) as $line) {
+        // "/operating-systems{?productName,addons}": the options are in the parameters, the path must stay clean.
+        $line = preg_replace('/^(##.*\[[^\]]*?)\{[?&][^}]*\}/', '$1', $line);
+
         if (preg_match('/^# Group (.+)$/', $line, $m)) {
             $group = trim($m[1]);
             $resource = $action = null;

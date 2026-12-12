@@ -142,4 +142,14 @@ class TransipTest extends TestCase
         $this->expectException(TransipException::class);
         Transip::get('domains');
     }
+
+    public function test_generated_paths_have_no_uri_template_leftovers(): void
+    {
+        config(['transip.token' => 'fixed']);
+        Http::fake(['*' => Http::response(['operatingSystems' => []])]);
+
+        Transip::vps()->filterOperatingSystems(['productName' => 'vps-bladevps-x8']);
+
+        Http::assertSent(fn (Request $r) => $r->url() === 'https://api.transip.nl/v6/operating-systems?productName=vps-bladevps-x8');
+    }
 }
